@@ -12,6 +12,7 @@ import { registerFocusSession } from "./tools/focus-session.js";
 import { registerSendText } from "./tools/send-text.js";
 import { registerSendControl } from "./tools/send-control.js";
 import { registerGetContents } from "./tools/get-contents.js";
+import { registerRunCommand } from "./tools/run-command.js";
 
 const server = new McpServer({
   name: "terminal-mcp",
@@ -29,25 +30,7 @@ registerSendText(server);
 registerSendControl(server);
 registerGetContents(server);
 
-server.tool(
-  "run_command",
-  "Execute a command in a session and return its output. Blocks until completion or timeout.",
-  {
-    session_id: z.string().describe("Target session UUID"),
-    command: z.string().describe("Shell command to execute"),
-    timeout_ms: z
-      .number()
-      .default(30000)
-      .describe("Maximum wait time in milliseconds"),
-    poll_interval_ms: z
-      .number()
-      .default(500)
-      .describe("How often to check for completion"),
-  },
-  async () => {
-    return { content: [{ type: "text", text: "Not implemented" }] };
-  },
-);
+registerRunCommand(server);
 
 // --- Tier 3: Session Info ---
 
