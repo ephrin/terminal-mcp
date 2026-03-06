@@ -50,7 +50,7 @@ describe("parseWindowTree", () => {
       "SESSION:uuid-1|100|1|/dev/ttys000|80|24|zsh",
       "SESSION:uuid-2|100|1|/dev/ttys001|40|24|vim",
       "SESSION:uuid-3|100|2|/dev/ttys002|80|24|zsh",
-    ].join("\\n");
+    ].join("\n");
 
     const result = parseWindowTree(raw);
     expect(result.windows).toHaveLength(1);
@@ -64,7 +64,7 @@ describe("parseWindowTree", () => {
     const raw = [
       "SESSION:uuid-1|100|1|/dev/ttys000|80|24|zsh",
       "SESSION:uuid-2|200|1|/dev/ttys001|80|24|zsh",
-    ].join("\\n");
+    ].join("\n");
 
     const result = parseWindowTree(raw);
     expect(result.windows).toHaveLength(2);
@@ -77,7 +77,7 @@ describe("parseWindowTree", () => {
 
   it("skips malformed lines", () => {
     const raw = ["garbage", "SESSION:uuid-1|100|1|/dev/ttys000|80|24|zsh"].join(
-      "\\n",
+      "\n",
     );
     const result = parseWindowTree(raw);
     expect(result.windows).toHaveLength(1);

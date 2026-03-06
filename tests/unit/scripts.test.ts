@@ -3,18 +3,19 @@ import * as scripts from "../../src/iterm/scripts.js";
 
 describe("scripts", () => {
   describe("withSession", () => {
-    it("wraps action in session-finder loop", () => {
-      const result = scripts.withSession("abc-123", "close s");
+    it("wraps action in session-finder loop with tell s", () => {
+      const result = scripts.withSession("abc-123", "close");
       expect(result).toContain('unique id of s is "abc-123"');
       expect(result).toContain("repeat with w in windows");
       expect(result).toContain("repeat with t in tabs of w");
       expect(result).toContain("repeat with s in sessions of t");
-      expect(result).toContain("close s");
+      expect(result).toContain("tell s");
+      expect(result).toContain("close");
       expect(result).toContain('error "Session not found: abc-123"');
     });
 
     it("escapes session ID with special chars", () => {
-      const result = scripts.withSession('id"with"quotes', "close s");
+      const result = scripts.withSession('id"with"quotes', "close");
       expect(result).toContain('unique id of s is "id\\"with\\"quotes"');
     });
   });
@@ -28,7 +29,9 @@ describe("scripts", () => {
 
     it("creates window with command", () => {
       const result = scripts.buildCreateWindow({ command: "top" });
-      expect(result).toContain('create window with default profile command "top"');
+      expect(result).toContain(
+        'create window with default profile command "top"',
+      );
     });
 
     it("escapes command with quotes", () => {
@@ -42,7 +45,7 @@ describe("scripts", () => {
   describe("buildCreateTab", () => {
     it("creates tab in specified window", () => {
       const result = scripts.buildCreateTab(12345);
-      expect(result).toContain("tell window id 12345");
+      expect(result).toContain("window id 12345");
       expect(result).toContain("create tab with default profile");
     });
   });
@@ -88,7 +91,7 @@ describe("scripts", () => {
   describe("buildGetContents", () => {
     it("gets contents of session", () => {
       const result = scripts.buildGetContents("uuid-1");
-      expect(result).toContain("return contents of s");
+      expect(result).toContain("return contents");
       expect(result).toContain('unique id of s is "uuid-1"');
     });
   });
@@ -98,33 +101,33 @@ describe("scripts", () => {
       const result = scripts.buildListAll();
       expect(result).toContain("repeat with w in windows");
       expect(result).toContain("SESSION:");
-      expect(result).toContain("unique id of s");
+      expect(result).toContain("unique id");
     });
   });
 
   describe("buildSelectSession", () => {
     it("selects the session", () => {
       const result = scripts.buildSelectSession("uuid-1");
-      expect(result).toContain("select s");
+      expect(result).toContain("select");
     });
   });
 
   describe("buildCloseSession", () => {
     it("closes the session", () => {
       const result = scripts.buildCloseSession("uuid-1");
-      expect(result).toContain("close s");
+      expect(result).toContain("close");
     });
   });
 
   describe("buildSetName", () => {
     it("sets session name", () => {
       const result = scripts.buildSetName("uuid-1", "Server");
-      expect(result).toContain('set name of s to "Server"');
+      expect(result).toContain('set name to "Server"');
     });
 
     it("escapes name with quotes", () => {
       const result = scripts.buildSetName("uuid-1", 'My "App"');
-      expect(result).toContain('set name of s to "My \\"App\\""');
+      expect(result).toContain('set name to "My \\"App\\""');
     });
   });
 

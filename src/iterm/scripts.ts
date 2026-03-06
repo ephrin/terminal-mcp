@@ -1,6 +1,7 @@
 import { escapeAppleScript } from "./escape.js";
 
-const SESSION_INFO_FIELDS = `(unique id of s) & "|" & (id of w) & "|" & tabIdx & "|" & (tty of s) & "|" & (columns of s) & "|" & (rows of s) & "|" & (name of s) & "|" & (profile name of s)`;
+// Used inside `tell s` context — properties resolve against the session
+const SESSION_INFO_FIELDS = `(unique id) & "|" & wid & "|" & tabIdx & "|" & (tty) & "|" & (columns) & "|" & (rows) & "|" & (name) & "|" & (profile name)`;
 
 /**
  * Wraps an action block in a session-finder loop that locates a session by UUID.
@@ -16,10 +17,12 @@ export function withSession(sessionId: string, actionBlock: string): string {
       set tabIdx to tabIdx + 1
       repeat with s in sessions of t
         if unique id of s is "${id}" then
+          tell s
 ${actionBlock
   .split("\n")
-  .map((line) => "          " + line)
+  .map((line) => "            " + line)
   .join("\n")}
+          end tell
         end if
       end repeat
     end repeat
@@ -36,26 +39,22 @@ export function buildCreateWindow(opts?: {
     : "";
   return `tell application "iTerm2"
   set newWindow to (create window with default profile${cmd})
+  set wid to id of newWindow
   tell current session of current tab of newWindow
-    set wid to id of newWindow
-    set tabIdx to 1
-    set s to it
-    set w to newWindow
-    return ${SESSION_INFO_FIELDS}
+    return (unique id) & "|" & wid & "|1|" & (tty) & "|" & (columns) & "|" & (rows) & "|" & (name) & "|" & (profile name)
   end tell
 end tell`;
 }
 
 export function buildCreateTab(windowId: number): string {
   return `tell application "iTerm2"
-  tell window id ${windowId}
+  set targetWindow to window id ${windowId}
+  tell targetWindow
     set newTab to (create tab with default profile)
+    set wid to ${windowId}
+    set tabIdx to count of tabs of targetWindow
     tell current session of newTab
-      set wid to ${windowId}
-      set tabIdx to count of tabs of window id ${windowId}
-      set s to it
-      set w to window id ${windowId}
-      return ${SESSION_INFO_FIELDS}
+      return (unique id) & "|" & wid & "|" & tabIdx & "|" & (tty) & "|" & (columns) & "|" & (rows) & "|" & (name) & "|" & (profile name)
     end tell
   end tell
 end tell`;
@@ -72,10 +71,7 @@ export function buildSplitSession(
   return withSession(
     sessionId,
     `set newSession to (${splitCmd})
-tell newSession
-  set s to it
-  return ${SESSION_INFO_FIELDS}
-end tell`,
+return (unique id of newSession) & "|" & wid & "|" & tabIdx & "|" & (tty of newSession) & "|" & (columns of newSession) & "|" & (rows of newSession) & "|" & (name of newSession) & "|" & (profile name of newSession)`,
   );
 }
 
@@ -86,7 +82,7 @@ export function buildWriteText(
 ): string {
   const escaped = escapeAppleScript(text);
   const suffix = newline ? "" : " without newline";
-  return withSession(sessionId, `write text "${escaped}"${suffix}`);
+  return withSession(sessionId, `write text "${escaped}"${suffix}\nreturn ""`);
 }
 
 export function buildWriteControl(
@@ -95,12 +91,12 @@ export function buildWriteControl(
 ): string {
   return withSession(
     sessionId,
-    `write text (ASCII character ${asciiCode})`,
+    `write text (ASCII character ${asciiCode})\nreturn ""`,
   );
 }
 
 export function buildGetContents(sessionId: string): string {
-  return withSession(sessionId, "return contents of s");
+  return withSession(sessionId, "return contents");
 }
 
 export function buildGetSessionInfo(sessionId: string): string {
@@ -116,7 +112,9 @@ export function buildListAll(): string {
     repeat with t in tabs of w
       set tabIdx to tabIdx + 1
       repeat with s in sessions of t
-        set line_ to "SESSION:" & (unique id of s) & "|" & wid & "|" & tabIdx & "|" & (tty of s) & "|" & (columns of s) & "|" & (rows of s) & "|" & (name of s)
+        tell s
+          set line_ to "SESSION:" & (unique id) & "|" & wid & "|" & tabIdx & "|" & (tty) & "|" & (columns) & "|" & (rows) & "|" & (name)
+        end tell
         if output is "" then
           set output to line_
         else
@@ -130,16 +128,16 @@ end tell`;
 }
 
 export function buildSelectSession(sessionId: string): string {
-  return withSession(sessionId, "select s");
+  return withSession(sessionId, "select\nreturn \"\"");
 }
 
 export function buildCloseSession(sessionId: string): string {
-  return withSession(sessionId, "close s");
+  return withSession(sessionId, "close\nreturn \"\"");
 }
 
 export function buildSetName(sessionId: string, name: string): string {
   const escaped = escapeAppleScript(name);
-  return withSession(sessionId, `set name of s to "${escaped}"`);
+  return withSession(sessionId, `set name to "${escaped}"\nreturn ""`);
 }
 
 export function buildGetFrontWindowId(): string {

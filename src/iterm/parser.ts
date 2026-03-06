@@ -26,7 +26,7 @@ export function parseWindowTree(raw: string): WindowTree {
     Map<number, SessionInfo[]>
   >();
 
-  const lines = raw.trim().split("\\n");
+  const lines = raw.trim().split("\n");
   for (const line of lines) {
     if (!line.startsWith("SESSION:")) continue;
     const data = line.slice("SESSION:".length);

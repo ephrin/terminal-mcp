@@ -4,6 +4,12 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 
+import { registerCreateSession } from "./tools/create-session.js";
+import { registerCloseSession } from "./tools/close-session.js";
+import { registerListSessions } from "./tools/list-sessions.js";
+import { registerGetSession } from "./tools/get-session.js";
+import { registerFocusSession } from "./tools/focus-session.js";
+
 const server = new McpServer({
   name: "terminal-mcp",
   version: "0.1.0",
@@ -11,41 +17,8 @@ const server = new McpServer({
 
 // --- Tier 1: Session Lifecycle ---
 
-server.tool(
-  "create_session",
-  "Create a new terminal session (window, tab, or split pane) in iTerm2",
-  {
-    mode: z.enum(["window", "tab", "split"]).describe("Session creation mode"),
-    direction: z
-      .enum(["vertical", "horizontal"])
-      .optional()
-      .describe("Split direction (required for split mode)"),
-    target_session_id: z
-      .string()
-      .optional()
-      .describe("Session to split or window to add tab to"),
-    command: z.string().optional().describe("Initial command to execute"),
-    name: z.string().optional().describe("Display name for the session"),
-    working_directory: z
-      .string()
-      .optional()
-      .describe("Directory to cd into after creation"),
-  },
-  async () => {
-    return { content: [{ type: "text", text: "Not implemented" }] };
-  },
-);
-
-server.tool(
-  "close_session",
-  "Close a terminal session",
-  {
-    session_id: z.string().describe("UUID of the session to close"),
-  },
-  async () => {
-    return { content: [{ type: "text", text: "Not implemented" }] };
-  },
-);
+registerCreateSession(server);
+registerCloseSession(server);
 
 // --- Tier 2: Text I/O ---
 
@@ -116,36 +89,9 @@ server.tool(
 
 // --- Tier 3: Session Info ---
 
-server.tool(
-  "list_sessions",
-  "List all windows, tabs, and sessions in iTerm2",
-  {},
-  async () => {
-    return { content: [{ type: "text", text: "Not implemented" }] };
-  },
-);
-
-server.tool(
-  "get_session",
-  "Get detailed info about a specific session",
-  {
-    session_id: z.string().describe("Target session UUID"),
-  },
-  async () => {
-    return { content: [{ type: "text", text: "Not implemented" }] };
-  },
-);
-
-server.tool(
-  "focus_session",
-  "Bring a session to the foreground (select its tab and pane)",
-  {
-    session_id: z.string().describe("Target session UUID"),
-  },
-  async () => {
-    return { content: [{ type: "text", text: "Not implemented" }] };
-  },
-);
+registerListSessions(server);
+registerGetSession(server);
+registerFocusSession(server);
 
 // --- Tier 4: Help ---
 
