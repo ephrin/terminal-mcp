@@ -2,7 +2,6 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { z } from "zod";
 
 import { registerCreateSession } from "./tools/create-session.js";
 import { registerCloseSession } from "./tools/close-session.js";
@@ -13,6 +12,7 @@ import { registerSendText } from "./tools/send-text.js";
 import { registerSendControl } from "./tools/send-control.js";
 import { registerGetContents } from "./tools/get-contents.js";
 import { registerRunCommand } from "./tools/run-command.js";
+import { registerHelp } from "./tools/help.js";
 
 const server = new McpServer({
   name: "terminal-mcp",
@@ -40,26 +40,7 @@ registerFocusSession(server);
 
 // --- Tier 4: Help ---
 
-server.tool(
-  "help",
-  "Get usage guides for common terminal-mcp patterns",
-  {
-    topic: z
-      .enum([
-        "overview",
-        "dev-layout",
-        "test-runner",
-        "agent-spawner",
-        "command-pipeline",
-        "patterns",
-      ])
-      .default("overview")
-      .describe("Guide topic"),
-  },
-  async () => {
-    return { content: [{ type: "text", text: "Not implemented" }] };
-  },
-);
+registerHelp(server);
 
 // --- Start server ---
 
