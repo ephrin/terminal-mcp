@@ -9,6 +9,9 @@ import { registerCloseSession } from "./tools/close-session.js";
 import { registerListSessions } from "./tools/list-sessions.js";
 import { registerGetSession } from "./tools/get-session.js";
 import { registerFocusSession } from "./tools/focus-session.js";
+import { registerSendText } from "./tools/send-text.js";
+import { registerSendControl } from "./tools/send-control.js";
+import { registerGetContents } from "./tools/get-contents.js";
 
 const server = new McpServer({
   name: "terminal-mcp",
@@ -22,35 +25,9 @@ registerCloseSession(server);
 
 // --- Tier 2: Text I/O ---
 
-server.tool(
-  "send_text",
-  "Send text to a session as if typed by the user",
-  {
-    session_id: z.string().describe("Target session UUID"),
-    text: z.string().describe("Text to send"),
-    press_enter: z
-      .boolean()
-      .default(true)
-      .describe("Whether to press Enter after text"),
-  },
-  async () => {
-    return { content: [{ type: "text", text: "Not implemented" }] };
-  },
-);
-
-server.tool(
-  "send_control",
-  "Send a control character to a session (Ctrl+C, Ctrl+D, etc.)",
-  {
-    session_id: z.string().describe("Target session UUID"),
-    character: z
-      .enum(["c", "d", "z", "l", "\\"])
-      .describe("Control character name"),
-  },
-  async () => {
-    return { content: [{ type: "text", text: "Not implemented" }] };
-  },
-);
+registerSendText(server);
+registerSendControl(server);
+registerGetContents(server);
 
 server.tool(
   "run_command",
@@ -66,21 +43,6 @@ server.tool(
       .number()
       .default(500)
       .describe("How often to check for completion"),
-  },
-  async () => {
-    return { content: [{ type: "text", text: "Not implemented" }] };
-  },
-);
-
-server.tool(
-  "get_contents",
-  "Read the current visible text and scrollback from a session",
-  {
-    session_id: z.string().describe("Target session UUID"),
-    lines: z
-      .number()
-      .optional()
-      .describe("Number of lines from the end to return"),
   },
   async () => {
     return { content: [{ type: "text", text: "Not implemented" }] };
