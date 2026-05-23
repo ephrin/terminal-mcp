@@ -10,7 +10,7 @@ describe("marker", () => {
   describe("generateMarker", () => {
     it("returns a marker matching expected format", () => {
       const marker = generateMarker();
-      expect(marker).toMatch(/^___MCP_[a-f0-9]{32}___$/);
+      expect(marker).toMatch(/^__MCP_[a-f0-9]{8}__$/);
     });
 
     it("generates unique markers", () => {

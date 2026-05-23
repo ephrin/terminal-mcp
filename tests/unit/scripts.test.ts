@@ -137,4 +137,19 @@ describe("scripts", () => {
       expect(result).toContain("id of current window");
     });
   });
+
+  describe("buildGetVariable", () => {
+    it("wraps variable read in session lookup with try/on error fallback", () => {
+      const result = scripts.buildGetVariable("uuid-1", "user.mcpDone_x");
+      expect(result).toContain('unique id of s is "uuid-1"');
+      expect(result).toContain('variable named "user.mcpDone_x"');
+      expect(result).toContain("try");
+      expect(result).toContain("on error");
+    });
+
+    it("escapes variable names with quotes", () => {
+      const result = scripts.buildGetVariable("uuid-1", 'name"with"quote');
+      expect(result).toContain('variable named "name\\"with\\"quote"');
+    });
+  });
 });

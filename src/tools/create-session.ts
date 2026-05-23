@@ -23,6 +23,10 @@ export function registerCreateSession(server: McpServer): void {
         .string()
         .optional()
         .describe("Directory to cd into after creation"),
+      focus: z
+        .boolean()
+        .optional()
+        .describe("Bring the new session to the foreground after creation"),
     },
     async (args) => {
       try {
@@ -90,6 +94,10 @@ export function registerCreateSession(server: McpServer): void {
         // For tab/split mode, send command via write text (window mode handles it natively)
         if (args.command && args.mode !== "window") {
           await bridge.writeText(session.session_id, args.command, true);
+        }
+
+        if (args.focus) {
+          await bridge.selectSession(session.session_id);
         }
 
         return {

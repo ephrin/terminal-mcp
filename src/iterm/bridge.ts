@@ -115,3 +115,12 @@ export async function getFrontWindowId(): Promise<number> {
   const raw = await execAppleScript(script);
   return parseInt(raw.trim(), 10);
 }
+
+export async function getVariable(
+  sessionId: string,
+  name: string,
+): Promise<string> {
+  const script = scripts.buildGetVariable(sessionId, name);
+  const raw = await execAppleScript(script);
+  return raw;
+}

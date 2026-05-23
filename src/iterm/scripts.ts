@@ -145,3 +145,15 @@ export function buildGetFrontWindowId(): string {
   return id of current window
 end tell`;
 }
+
+export function buildGetVariable(sessionId: string, name: string): string {
+  const escapedName = escapeAppleScript(name);
+  return withSession(
+    sessionId,
+    `try
+  return variable named "${escapedName}"
+on error
+  return ""
+end try`,
+  );
+}
